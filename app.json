@@ -19,7 +19,22 @@
       }
     },
     "plugins": [
-      "./plugins/withBundledDebug"
+      "./plugins/withBundledDebug",
+      [
+        "expo-notifications",
+        {
+          "color": "#456B73",
+          "defaultChannel": "planner-reminders"
+        }
+      ],
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Daily Life Planner to read timetable and schedule images.",
+          "cameraPermission": "Allow Daily Life Planner to photograph a timetable.",
+          "microphonePermission": false
+        }
+      ]
     ]
   }
 }
