@@ -181,9 +181,13 @@ export default function App() {
     const input: TaskInput = { title, description, category, date, time };
     try {
       if (editingId) {
-        setTasks((current) => current.map((task) => task.id === editingId ? updateTask(task, input) : task));
+        const existing = tasks.find((task) => task.id === editingId);
+        if (!existing) throw new Error('This activity no longer exists');
+        const updated = updateTask(existing, input);
+        setTasks((current) => current.map((task) => task.id === editingId ? updated : task));
       } else {
-        setTasks((current) => [...current, createTask(input)]);
+        const created = createTask(input);
+        setTasks((current) => [...current, created]);
       }
       if (activeTab === 'Calendar') setSelectedDate(date);
       resetForm();
