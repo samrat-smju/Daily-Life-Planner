@@ -17,6 +17,9 @@
       "adaptiveIcon": {
         "backgroundColor": "#F7F5FF"
       }
-    }
+    },
+    "plugins": [
+      "./plugins/withBundledDebug"
+    ]
   }
 }
