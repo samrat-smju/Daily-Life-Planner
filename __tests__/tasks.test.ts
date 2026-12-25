@@ -1,6 +1,10 @@
 import {
   createTask,
   getLocalDateKey,
+  getTaskReminderDate,
+  parseTimetableLines,
+  sortTimetable,
+  validateClassEntry,
   isValidDateKey,
   shiftDate,
   sortTasksBySchedule,
