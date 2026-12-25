@@ -5,7 +5,7 @@ import {
 } from 'react-native';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { StatusBar } from 'expo-status-bar';
-import { createTask, sortTasksBySchedule, toggleTaskCompletion, type Task } from './src/domain/tasks';
+import { createTask, getLocalDateKey, sortTasksBySchedule, toggleTaskCompletion, type Task } from './src/domain/tasks';
 
 const STORAGE_KEY = '@daily-life-planner/tasks';
 
@@ -37,7 +37,7 @@ export default function App() {
   }, [tasks, loaded]);
 
   const orderedTasks = useMemo(() => sortTasksBySchedule(tasks), [tasks]);
-  const today = new Date().toISOString().slice(0, 10);
+  const today = getLocalDateKey();
   const todayTasks = orderedTasks.filter((task) => task.date === today);
   const completedCount = todayTasks.filter((task) => task.completed).length;
 
