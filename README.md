@@ -9,7 +9,7 @@ Daily Life Planner is an Android-first personal planner built with Expo, React N
 **[Open GitHub Releases to download the APK](https://github.com/samrat-smju/Daily-Life-Planner/releases/latest)**
 
 After a release is published:
-1. Download `Daily-Life-Planner.apk` from the latest release.
+1. Download `Daily-Life-Planner-debug.apk` from the latest release.
 2. Open the downloaded APK on your Android phone.
 3. Allow your browser or file manager to install apps from this source when Android asks.
 4. Continue installation and open **Daily Life Planner**.
