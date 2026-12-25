@@ -76,19 +76,66 @@ jobs:
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
 
-      - name: Verify bundled JavaScript and name APK
+      - name: Name debug APK
         run: |
           APK="android/app/build/outputs/apk/debug/app-debug.apk"
-          unzip -l "$APK" | grep -q "assets/index.android.bundle"
+          test -s "$APK"
           cp "$APK" android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
 
-      - name: Upload APK build artifact
+      - name: Upload APK build artifact for inspection
         uses: actions/upload-artifact@v4
         with:
           name: Daily-Life-Planner-Android-APK
           path: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
           if-no-files-found: error
           retention-days: 30
+
+      - name: Verify bundled JavaScript in debug APK
+        run: |
+          set -o pipefail
+          echo "Active React Native Gradle configuration:"
+          sed -n '/^react[[:space:]]*{/,/^}/p' android/app/build.gradle || true
+          APK="android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk"
+          echo "JavaScript bundle entries in APK:"
+          unzip -Z1 "$APK" | grep -Ei '(^|/)(index(\\.android)?\\.bundle|[^/]+\\.bundle)
+      - name: Publish public GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || format('android-debug-{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          name: Daily Life Planner Debug APK #${{ github.run_number }}
+          body: |
+            Android install package for Daily Life Planner.
+
+            Download **Daily-Life-Planner-debug.apk** below and install it on an Android device.
+            This is a sideloadable preview build, not a Google Play production-signed release.
+          files: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+ || true
+          if ! unzip -Z1 "$APK" | grep -Eq '(^|/)(index(\\.android)?\\.bundle|[^/]+\\.bundle)
+      - name: Publish public GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ inputs.release_tag || format('android-build-{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          name: Daily Life Planner Debug APK #${{ github.run_number }}
+          body: |
+            Android install package for Daily Life Planner.
+
+            Download **Daily-Life-Planner-debug.apk** below and install it on an Android device.
+            This is a sideloadable preview build, not a Google Play production-signed release.
+          files: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
+          overwrite_files: true
+          fail_on_unmatched_files: true
+          make_latest: true
+; then
+            echo "ERROR: No JavaScript bundle was found inside the APK."
+            echo "All APK assets mentioning bundle or assets:"
+            unzip -Z1 "$APK" | grep -Ei 'bundle|assets' || true
+            exit 1
+          fi
 
       - name: Publish public GitHub Release
         uses: softprops/action-gh-release@v2
