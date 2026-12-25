@@ -6,7 +6,7 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "backgroundColor": "#F7F5FF"
+      "backgroundColor": "#F3F8F8"
     },
     "ios": {
       "supportsTablet": true,
@@ -15,7 +15,8 @@
     "android": {
       "package": "com.samratsmju.dailylifeplanner",
       "adaptiveIcon": {
-        "backgroundColor": "#F7F5FF"
+        "backgroundColor": "#347C80",
+        "foregroundImage": "./assets/icon.png"
       }
     },
     "plugins": [
@@ -35,6 +36,7 @@
           "microphonePermission": false
         }
       ]
-    ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }
