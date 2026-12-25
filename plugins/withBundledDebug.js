@@ -1,19 +1,30 @@
 const { withAppBuildGradle } = require('@expo/config-plugins');
 
 /**
- * Keep the Android debug variant debuggable for developer tooling, but ask
- * React Native to embed the JS bundle so the installed APK does not need Metro.
+ * Ensure the Android debug variant gets a packaged Metro bundle.
+ * React Native skips JS bundling for variants listed in debuggableVariants.
  */
 module.exports = function withBundledDebug(config) {
   return withAppBuildGradle(config, (config) => {
     let contents = config.modResults.contents;
 
-    if (!contents.includes('debuggableVariants')) {
-      if (!/react\s*\{/.test(contents)) {
+    // The Expo template contains the word "debuggableVariants" in comments.
+    // Detect only an active Gradle assignment, not a commented example.
+    const hasActiveAssignment = /^\s*debuggableVariants\s*=/m.test(contents);
+
+    if (!hasActiveAssignment) {
+      const reactBlock = /^\s*react\s*\{\s*$/m;
+      if (!reactBlock.test(contents)) {
         throw new Error('Could not find the React Native Gradle react { } block');
       }
-      contents = contents.replace(/react\s*\{/, (block) =>
-        block + "\n    // Embed JavaScript in debug APKs so Metro is not required.\n    debuggableVariants = []"
+      contents = contents.replace(reactBlock, (block) =>
+        block + '\n    // Package JS in the debug APK; no Metro server required.\n    debuggableVariants = []'
+      );
+    } else {
+      // Replace any active list assignment with an empty list.
+      contents = contents.replace(
+        /^\s*debuggableVariants\s*=.*$/m,
+        '    // Package JS in the debug APK; no Metro server required.\n    debuggableVariants = []'
       );
     }
 
