@@ -147,26 +147,25 @@ export function sortTimetable(entries: ClassEntry[]): ClassEntry[] {
 }
 
 export function parseTimetableLines(text: string, sourcePhotoUri: string | null = null): TimetableDraft[] {
-  const lines = text.split(/\r?\n/).map((line) => line.trim()).filter(Boolean);
+  const lines = text.split(/\\r?\\n/).map((line) => line.trim()).filter(Boolean);
   const drafts: TimetableDraft[] = [];
   const dayMap: Record<string, number> = {
     sun: 0, sunday: 0, mon: 1, monday: 1, tue: 2, tues: 2, tuesday: 2,
     wed: 3, wednesday: 3, thu: 4, thur: 4, thursday: 4, fri: 5, friday: 5, sat: 6, saturday: 6
   };
   for (const line of lines) {
-    const match = line.match(/^(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)\s*[,|\t ]+([^,|\t]+)[,|\t ]+(\d{1,2}:\d{2})\s*(?:-|–|to)\s*(\d{1,2}:\d{2})(?:[,|\t ]+(.*))?$/i);
+    const match = line.match(/^(Sun(?:day)?|Mon(?:day)?|Tue(?:sday)?|Wed(?:nesday)?|Thu(?:rsday)?|Fri(?:day)?|Sat(?:urday)?)\\s*[,|\\t ]+([^,|\\t]+)[,|\\t ]+(\\d{1,2}:\\d{2})\\s*(?:-|–|to)\\s*(\\d{1,2}:\\d{2})(?:[,|\\t ]+(.*))?$/i);
     if (!match) continue;
     const weekday = dayMap[match[1].toLowerCase()];
     const startTime = match[3].replace(/^([0-9]):/, '0$1:');
     const endTime = match[4].replace(/^([0-9]):/, '0$1:');
     try {
-      const validated = validateClassEntry({
+      drafts.push(validateClassEntry({
         weekday, subject: match[2], startTime, endTime,
         room: match[5] || '', teacher: '', sourcePhotoUri
-      });
-      drafts.push(validated);
+      }));
     } catch {
-      // Skip uncertain or invalid OCR lines for human review rather than guessing.
+      // Ignore uncertain or malformed rows; users must review them manually.
     }
   }
   return drafts;
