@@ -2,48 +2,40 @@
 
 **Plan your day. Organize your life.**
 
-Daily Life Planner is an Android-first personal planner built with Expo, React Native and TypeScript.
+Daily Life Planner is an Android-first personal organizer built with Expo, React Native and TypeScript. It is designed around a daily agenda, scheduled activities, reminders and a weekly class timetable.
 
-## Download for Android
+## Android download
 
-**[Open GitHub Releases to download the APK](https://github.com/samrat-smju/Daily-Life-Planner/releases/latest)**
+[Open GitHub Releases](https://github.com/samrat-smju/Daily-Life-Planner/releases/latest)
 
-After a release is published:
-1. Download `Daily-Life-Planner-debug.apk` from the latest release.
-2. Open the downloaded APK on your Android phone.
-3. Allow your browser or file manager to install apps from this source when Android asks.
-4. Continue installation and open **Daily Life Planner**.
+Install the APK from a release on an Android device. Debug APKs are preview builds, not Google Play production-signed releases.
 
-The downloadable APK is a sideloadable preview build. It is not a Google Play production-signed build.
+## Current upgrade branch
 
-### Publish a new public APK
+The work-in-progress upgrade is being developed on `feature/planner-pro-upgrade`. Do not treat this branch as a released APK until CI and Android build verification pass.
 
-A build is created automatically when code is pushed to `main`. To publish a public download:
-1. Open the repository's **Actions** tab.
-2. Select **Android APK**.
-3. Click **Run workflow**.
-4. Enter a release tag such as `v0.1.0`.
-5. Run the workflow. When the build succeeds, the APK appears under **Releases**.
+### Implemented in the upgrade branch
+- New daily-agenda home screen with next upcoming activity.
+- Six color themes: Ocean, Sage, Cream, Lavender, Midnight and Graphite; Light, Dark and System display modes.
+- Custom Daily Life Planner launcher icon and splash palette.
+- Calendar date selection instead of typing YYYY-MM-DD.
+- Scroll-wheel time selection for activities and classes.
+- Local notification reminders with configurable lead time, sound and an Alarms/Reminders screen.
+- Editable weekly class timetable with weekday, start/end time, room and teacher.
+- Timetable photo import using on-device Google ML Kit OCR, with candidate rows shown for review before saving.
+- Functional Exams and Extras sections.
+- Local offline storage and JSON backup export.
+- Backward-compatible defaults for older saved task records.
 
-## Features in this build
+### Platform behavior and limitations
+- Reminder delivery depends on Android notification permission and device battery/background policies. Standard notifications are used; this is not a full-screen alarm-clock service that rings continuously until dismissed.
+- Timetable OCR is on-device. OCR results can be imperfect, especially for handwritten or low-quality images; review every suggested row before confirming.
+- Class recurrence and recurring class notifications are still being completed.
+- Data remains on this device. Google sign-in, Drive sync and cloud backup are not included.
 
-- Today's routine with a completion progress indicator.
-- Add, edit, complete and delete activities.
-- Activity descriptions, categories, dates and times.
-- Calendar agenda with previous/next day navigation.
-- Separate Class and Exam views.
-- Light, Dark and System appearance settings.
-- Local offline storage on the device.
-- Export activities as a JSON backup through the device share menu.
-- Created-by branding for `samrat-smju`.
+## Development
 
-## Not included yet
-
-The following planned features are not implemented in this preview: scheduled alarm/notification reminders, recurring routines, image-to-activity AI extraction, photo attachments, Google sign-in, Google Drive synchronization and cloud backup. The current data store is local to the device; use Export backup before changing phones or reinstalling.
-
-## Run from source
-
-Requires Node.js 20 or later, Java 17 for Android builds, and Android SDK tools.
+Requires Node.js 20+, Java 17 and Android SDK tools.
 
 ```bash
 npm install
@@ -52,7 +44,7 @@ npm test
 npx expo start
 ```
 
-To generate the Android native project and build a local debug APK:
+Build Android:
 
 ```bash
 npx expo prebuild --platform android
@@ -60,21 +52,16 @@ cd android
 ./gradlew assembleDebug
 ```
 
-The APK is generated at:
-
-```
-android/app/build/outputs/apk/debug/app-debug.apk
-```
-
 ## Tech stack
-
 - Expo SDK 54
 - React Native 0.81
 - TypeScript
 - AsyncStorage
+- Expo Notifications
+- Expo Image Picker
+- Google ML Kit on-device text recognition
 - Jest + jest-expo
-- GitHub Actions for checks and Android APK builds
+- GitHub Actions
 
 ## Developer
-
 Created by [samrat-smju](https://github.com/samrat-smju).
