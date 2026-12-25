@@ -76,11 +76,17 @@ jobs:
         working-directory: android
         run: ./gradlew assembleRelease --no-daemon
 
+      - name: Verify bundled JavaScript and name APK
+        run: |
+          APK="android/app/build/outputs/apk/release/app-release.apk"
+          unzip -l "$APK" | grep -q "assets/index.android.bundle"
+          cp "$APK" android/app/build/outputs/apk/release/Daily-Life-Planner.apk
+
       - name: Upload APK build artifact
         uses: actions/upload-artifact@v4
         with:
           name: Daily-Life-Planner-Android-APK
-          path: android/app/build/outputs/apk/release/app-release.apk
+          path: android/app/build/outputs/apk/release/Daily-Life-Planner.apk
           if-no-files-found: error
           retention-days: 30
 
@@ -95,7 +101,7 @@ jobs:
 
             Download **Daily-Life-Planner.apk** below and install it on an Android device.
             This is a sideloadable preview build, not a Google Play production-signed release.
-          files: android/app/build/outputs/apk/release/app-release.apk
+          files: android/app/build/outputs/apk/release/Daily-Life-Planner.apk
           overwrite_files: true
           fail_on_unmatched_files: true
           make_latest: true
