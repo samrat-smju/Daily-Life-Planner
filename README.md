@@ -2,48 +2,78 @@
 
 **Plan your day. Organize your life.**
 
-A personal routine and task planner created by **samrat-smju**.
+Daily Life Planner is an Android-first personal planner built with Expo, React Native and TypeScript.
 
-## Current foundation
+## Download for Android
 
-- Expo + React Native + TypeScript mobile app
-- Daily task list with title, description, category, date and time
-- Mark tasks complete / incomplete
-- Local persistence on the device
-- Unit tests for task-domain rules
-- GitHub Actions checks for pull requests and pushes
+**[Open GitHub Releases to download the APK](https://github.com/samrat-smju/Daily-Life-Planner/releases/latest)**
 
-## Planned product roadmap
+After a release is published:
+1. Download `app-debug.apk` from the latest release.
+2. Open the downloaded APK on your Android phone.
+3. Allow your browser or file manager to install apps from this source when Android asks.
+4. Continue installation and open **Daily Life Planner**.
 
-- Calendar views (daily, weekly and monthly)
-- Class routines, exam planner and deadlines
-- Recurring activities, alarms and scheduled notifications
-- Image-to-activity extraction with user review before saving
-- Light, dark, system and selectable color themes
-- Guest mode and optional Google sign-in / Drive backup
+The downloadable APK is a sideloadable preview build. It is not a Google Play production-signed build.
 
-Cloud backup, AI image extraction and native alarm scheduling require separate integrations and are not represented as completed in this starter.
+### Publish a new public APK
 
-## Run locally
+A build is created automatically when code is pushed to `main`. To publish a public download:
+1. Open the repository's **Actions** tab.
+2. Select **Android APK**.
+3. Click **Run workflow**.
+4. Enter a release tag such as `v0.1.0`.
+5. Run the workflow. When the build succeeds, the APK appears under **Releases**.
 
-Requires Node.js LTS and Expo Go or an Android development environment.
+## Features in this build
+
+- Today's routine with a completion progress indicator.
+- Add, edit, complete and delete activities.
+- Activity descriptions, categories, dates and times.
+- Calendar agenda with previous/next day navigation.
+- Separate Class and Exam views.
+- Light, Dark and System appearance settings.
+- Local offline storage on the device.
+- Export activities as a JSON backup through the device share menu.
+- Created-by branding for `samrat-smju`.
+
+## Not included yet
+
+The following planned features are not implemented in this preview: scheduled alarm/notification reminders, recurring routines, image-to-activity AI extraction, photo attachments, Google sign-in, Google Drive synchronization and cloud backup. The current data store is local to the device; use Export backup before changing phones or reinstalling.
+
+## Run from source
+
+Requires Node.js 20 or later, Java 17 for Android builds, and Android SDK tools.
 
 ```bash
 npm install
+npm run typecheck
+npm test
 npx expo start
 ```
 
-Run tests:
+To generate the Android native project and build a local debug APK:
 
 ```bash
-npm test
+npx expo prebuild --platform android
+cd android
+./gradlew assembleDebug
 ```
 
-Type-check:
+The APK is generated at:
 
-```bash
-npm run typecheck
 ```
+android/app/build/outputs/apk/debug/app-debug.apk
+```
+
+## Tech stack
+
+- Expo SDK 54
+- React Native 0.81
+- TypeScript
+- AsyncStorage
+- Jest + jest-expo
+- GitHub Actions for checks and Android APK builds
 
 ## Developer
 
