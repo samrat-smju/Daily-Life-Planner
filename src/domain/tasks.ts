@@ -9,9 +9,13 @@ export type Task = {
   time: string;
   completed: boolean;
   createdAt: string;
+  reminderEnabled?: boolean;
+  reminderMinutesBefore?: number;
+  notificationId?: string | null;
+  photoUri?: string | null;
 };
 
-export type TaskInput = Pick<Task, 'title' | 'description' | 'category' | 'date' | 'time'>;
+export type TaskInput = Pick<Task, 'title' | 'description' | 'category' | 'date' | 'time'> & Pick<Task, 'reminderEnabled' | 'reminderMinutesBefore' | 'photoUri'>;
 
 export function getLocalDateKey(date: Date = new Date()): string {
   const year = date.getFullYear();
@@ -44,6 +48,10 @@ export function createTask(
     date: input.date,
     time: input.time,
     completed: false,
+    reminderEnabled: input.reminderEnabled ?? false,
+    reminderMinutesBefore: input.reminderMinutesBefore ?? 10,
+    notificationId: null,
+    photoUri: input.photoUri ?? null,
     createdAt: new Date().toISOString()
   };
 }
@@ -53,7 +61,7 @@ export function updateTask(task: Task, input: TaskInput): Task {
   if (!title) throw new Error('Task title is required');
   if (!isValidDateKey(input.date)) throw new Error('Enter a valid date in YYYY-MM-DD format');
   if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(input.time)) throw new Error('Enter a valid time in HH:MM format');
-  return { ...task, ...input, title, description: input.description.trim() };
+  return { ...task, ...input, title, description: input.description.trim(), reminderEnabled: input.reminderEnabled ?? task.reminderEnabled ?? false, reminderMinutesBefore: input.reminderMinutesBefore ?? task.reminderMinutesBefore ?? 10, photoUri: input.photoUri ?? task.photoUri ?? null };
 }
 
 export function toggleTaskCompletion(task: Task): Task {
@@ -74,4 +82,16 @@ export function shiftDate(dateKey: string, days: number): string {
   const date = new Date(year, month - 1, day);
   date.setDate(date.getDate() + days);
   return getLocalDateKey(date);
+}
+
+
+/** Returns the local notification date for a task, or null when disabled/past/invalid. */
+export function getReminderDate(task: Pick<Task, 'date' | 'time' | 'reminderEnabled'>, minutesBefore = 10, now = new Date()): Date | null {
+  if (!task.reminderEnabled || !isValidDateKey(task.date) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(task.time)) return null;
+  if (!Number.isInteger(minutesBefore) || minutesBefore < 0 || minutesBefore > 10080) return null;
+  const [year, month, day] = task.date.split('-').map(Number);
+  const [hour, minute] = task.time.split(':').map(Number);
+  const scheduled = new Date(year, month - 1, day, hour, minute, 0, 0);
+  const reminder = new Date(scheduled.getTime() - minutesBefore * 60_000);
+  return reminder.getTime() > now.getTime() ? reminder : null;
 }
