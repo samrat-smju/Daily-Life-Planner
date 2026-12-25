@@ -196,6 +196,13 @@ export default function App() {
     }
   };
 
+  const moveSelectedDate = (days: number) => {
+    setSelectedDate((current) => {
+      try { return shiftDate(current, days); }
+      catch { return todaysKey; }
+    });
+  };
+
   const removeTask = (task: Task) => {
     Alert.alert('Delete activity?', `“${task.title}” will be removed from this device.`, [
       { text: 'Cancel', style: 'cancel' },
@@ -278,14 +285,14 @@ export default function App() {
           {activeTab === 'Calendar' && (
             <View style={[styles.dateCard, { backgroundColor: colors.surface }]}>
               <View style={styles.dateNavigation}>
-                <Pressable accessibilityLabel="Previous day" onPress={() => setSelectedDate((current) => shiftDate(current, -1))} style={[styles.dateArrow, { backgroundColor: colors.surfaceAlt }]}>
+                <Pressable accessibilityLabel="Previous day" onPress={() => moveSelectedDate(-1)} style={[styles.dateArrow, { backgroundColor: colors.surfaceAlt }]}>
                   <Text style={[styles.dateArrowText, { color: colors.accent }]}>‹</Text>
                 </Pressable>
                 <View style={styles.flex}>
                   <Text style={[styles.dateCardText, { color: colors.text }]}>{formatShortDate(selectedDate)}</Text>
                   <Text style={[styles.dateCardSub, { color: colors.muted }]}>Choose a date to view your plan</Text>
                 </View>
-                <Pressable accessibilityLabel="Next day" onPress={() => setSelectedDate((current) => shiftDate(current, 1))} style={[styles.dateArrow, { backgroundColor: colors.surfaceAlt }]}>
+                <Pressable accessibilityLabel="Next day" onPress={() => moveSelectedDate(1)} style={[styles.dateArrow, { backgroundColor: colors.surfaceAlt }]}>
                   <Text style={[styles.dateArrowText, { color: colors.accent }]}>›</Text>
                 </Pressable>
               </View>
