@@ -132,7 +132,12 @@ export default function App() {
         await cancelTaskReminder(existing.notificationId);
         next = updateTask(existing,input);
       } else next = createTask(input);
-      next = {...next,notificationId:reminderEnabled?await scheduleTaskReminder(next):null};
+      let notificationId: string | null = null;
+      if (reminderEnabled) {
+        try { notificationId = await scheduleTaskReminder(next); }
+        catch { Alert.alert('Reminder unavailable', 'Your activity will still be saved, but notifications are not enabled. Check notification permission in Android Settings.'); }
+      }
+      next = {...next,reminderEnabled:reminderEnabled && Boolean(notificationId),notificationId};
       setTasks((current)=>editingId?current.map((item)=>item.id===editingId?next:item):[...current,next]);
       if (activeTab==='Calendar') setSelectedDate(date);
       resetForm();
