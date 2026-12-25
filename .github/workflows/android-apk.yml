@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
     inputs:
       release_tag:
-        description: "Optional release tag, for example v0.1.0. If provided, the APK is published as a public GitHub Release."
+        description: "Optional release tag. Leave blank to use an automatic android-debug build tag."
         required: false
         default: ""
         type: string
@@ -16,7 +16,7 @@ permissions:
 
 jobs:
   build-android:
-    name: Build installable Android APK
+    name: Build installable Android Debug APK
     runs-on: ubuntu-latest
     steps:
       - name: Check out source
@@ -72,6 +72,12 @@ jobs:
       - name: Generate Android native project
         run: npx expo prebuild --platform android --non-interactive --no-install
 
+      - name: Verify debug variant bundles JavaScript
+        run: |
+          echo "Active React Native Gradle configuration:"
+          sed -n '/^react[[:space:]]*{/,/^}/p' android/app/build.gradle
+          grep -Eq '^[[:space:]]*debuggableVariants[[:space:]]*=[[:space:]]*\[[[:space:]]*\]' android/app/build.gradle
+
       - name: Build APK
         working-directory: android
         run: ./gradlew assembleDebug --no-daemon
@@ -92,47 +98,12 @@ jobs:
 
       - name: Verify bundled JavaScript in debug APK
         run: |
-          set -o pipefail
-          echo "Active React Native Gradle configuration:"
-          sed -n '/^react[[:space:]]*{/,/^}/p' android/app/build.gradle || true
           APK="android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk"
           echo "JavaScript bundle entries in APK:"
-          unzip -Z1 "$APK" | grep -Ei '(^|/)(index(\\.android)?\\.bundle|[^/]+\\.bundle)
-      - name: Publish public GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ inputs.release_tag || format('android-debug-{0}', github.run_number) }}
-          target_commitish: ${{ github.sha }}
-          name: Daily Life Planner Debug APK #${{ github.run_number }}
-          body: |
-            Android install package for Daily Life Planner.
-
-            Download **Daily-Life-Planner-debug.apk** below and install it on an Android device.
-            This is a sideloadable preview build, not a Google Play production-signed release.
-          files: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          make_latest: true
- || true
-          if ! unzip -Z1 "$APK" | grep -Eq '(^|/)(index(\\.android)?\\.bundle|[^/]+\\.bundle)
-      - name: Publish public GitHub Release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ inputs.release_tag || format('android-build-{0}', github.run_number) }}
-          target_commitish: ${{ github.sha }}
-          name: Daily Life Planner Debug APK #${{ github.run_number }}
-          body: |
-            Android install package for Daily Life Planner.
-
-            Download **Daily-Life-Planner-debug.apk** below and install it on an Android device.
-            This is a sideloadable preview build, not a Google Play production-signed release.
-          files: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
-          overwrite_files: true
-          fail_on_unmatched_files: true
-          make_latest: true
-; then
+          unzip -Z1 "$APK" | grep -Ei '(^|/)(index.*\.bundle|[^/]+\.bundle)$' || true
+          if ! unzip -Z1 "$APK" | grep -Eq '(^|/)(index.*\.bundle|[^/]+\.bundle)$'; then
             echo "ERROR: No JavaScript bundle was found inside the APK."
-            echo "All APK assets mentioning bundle or assets:"
+            echo "APK entries mentioning bundle or assets:"
             unzip -Z1 "$APK" | grep -Ei 'bundle|assets' || true
             exit 1
           fi
@@ -140,14 +111,13 @@ jobs:
       - name: Publish public GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: ${{ inputs.release_tag || format('android-build-{0}', github.run_number) }}
-          target_commitish: ${{ github.sha }}
-          name: Daily Life Planner Debug APK #${{ github.run_number }}
+          tag_name: \${{ inputs.release_tag || format('android-debug-{0}', github.run_number) }}
+          target_commitish: \${{ github.sha }}
+          name: Daily Life Planner Debug APK #\${{ github.run_number }}
           body: |
-            Android install package for Daily Life Planner.
-
-            Download **Daily-Life-Planner-debug.apk** below and install it on an Android device.
-            This is a sideloadable preview build, not a Google Play production-signed release.
+            Self-contained Android Debug APK for Daily Life Planner.
+            The JavaScript bundle is embedded; Metro is not required to open the app.
+            Download **Daily-Life-Planner-debug.apk** and install it on Android.
           files: android/app/build/outputs/apk/debug/Daily-Life-Planner-debug.apk
           overwrite_files: true
           fail_on_unmatched_files: true
