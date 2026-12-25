@@ -6,7 +6,9 @@
     "orientation": "portrait",
     "userInterfaceStyle": "automatic",
     "splash": {
-      "backgroundColor": "#F7F5FF"
+      "image": "./assets/splash.png",
+      "resizeMode": "contain",
+      "backgroundColor": "#F3F6F3"
     },
     "ios": {
       "supportsTablet": true,
@@ -15,11 +17,33 @@
     "android": {
       "package": "com.samratsmju.dailylifeplanner",
       "adaptiveIcon": {
-        "backgroundColor": "#F7F5FF"
-      }
+        "foregroundImage": "./assets/adaptive-icon.png",
+        "backgroundColor": "#F3F6F3"
+      },
+      "permissions": [
+        "SCHEDULE_EXACT_ALARM",
+        "POST_NOTIFICATIONS"
+      ]
     },
     "plugins": [
-      "./plugins/withBundledDebug"
-    ]
+      "./plugins/withBundledDebug",
+      [
+        "expo-image-picker",
+        {
+          "photosPermission": "Allow Daily Life Planner to read timetable and routine images you choose.",
+          "cameraPermission": "Allow Daily Life Planner to photograph class routines and schedules.",
+          "microphonePermission": false
+        }
+      ],
+      [
+        "expo-notifications",
+        {
+          "icon": "./assets/notification-icon.png",
+          "color": "#237A70",
+          "defaultChannel": "planner-reminders"
+        }
+      ]
+    ],
+    "icon": "./assets/icon.png"
   }
 }
