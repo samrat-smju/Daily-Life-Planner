@@ -1,6 +1,7 @@
 import {
   createTask,
   getLocalDateKey,
+  getReminderDate,
   isValidDateKey,
   shiftDate,
   sortTasksBySchedule,
@@ -60,6 +61,14 @@ describe('task domain', () => {
     const later = createTask({ ...validInput, title: 'Later', time: '19:30' }, () => 'later');
     const earlier = createTask({ ...validInput, title: 'Earlier', time: '08:00' }, () => 'earlier');
     expect(sortTasksBySchedule([later, earlier]).map((task) => task.id)).toEqual(['earlier', 'later']);
+  });
+
+  it('calculates reminder time before an activity and skips past reminders', () => {
+    const task = { date: '2026-12-26', time: '10:30', reminderEnabled: true };
+    const now = new Date(2026, 11, 26, 9, 0);
+    expect(getReminderDate(task, 15, now)).toEqual(new Date(2026, 11, 26, 10, 15));
+    expect(getReminderDate(task, 15, new Date(2026, 11, 26, 10, 20))).toBeNull();
+    expect(getReminderDate({ ...task, reminderEnabled: false }, 15, now)).toBeNull();
   });
 
   it('moves dates across month and year boundaries', () => {
