@@ -87,7 +87,7 @@ export function shiftDate(dateKey: string, days: number): string {
 
 /** Returns the local notification date for a task, or null when disabled/past/invalid. */
 export function getReminderDate(task: Pick<Task, 'date' | 'time' | 'reminderEnabled'>, minutesBefore = 10, now = new Date()): Date | null {
-  if (!task.reminderEnabled || !isValidDateKey(task.date) || !/^([01]\\d|2[0-3]):[0-5]\\d$/.test(task.time)) return null;
+  if (!task.reminderEnabled || !isValidDateKey(task.date) || !/^([01]\d|2[0-3]):[0-5]\d$/.test(task.time)) return null;
   if (!Number.isInteger(minutesBefore) || minutesBefore < 0 || minutesBefore > 10080) return null;
   const [year, month, day] = task.date.split('-').map(Number);
   const [hour, minute] = task.time.split(':').map(Number);
