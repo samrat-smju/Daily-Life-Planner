@@ -111,9 +111,9 @@ jobs:
       - name: Publish public GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: \${{ inputs.release_tag || format('android-debug-{0}', github.run_number) }}
-          target_commitish: \${{ github.sha }}
-          name: Daily Life Planner Debug APK #\${{ github.run_number }}
+          tag_name: ${{ inputs.release_tag || format('android-debug-{0}', github.run_number) }}
+          target_commitish: ${{ github.sha }}
+          name: Daily Life Planner Debug APK #${{ github.run_number }}
           body: |
             Self-contained Android Debug APK for Daily Life Planner.
             The JavaScript bundle is embedded; Metro is not required to open the app.
