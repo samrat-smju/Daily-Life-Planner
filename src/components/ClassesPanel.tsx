@@ -82,7 +82,10 @@ export default function ClassesPanel({ entries, onChange, colors }: Props) {
               <Text style={{ color: colors.text, fontWeight: '800' }}>{candidate.subject}</Text>
               <Text style={{ color: colors.muted }}>{candidate.weekday} · {candidate.startTime} – {candidate.endTime || 'End time missing'}</Text>
               {candidate.needsReview ? <Text style={{ color: colors.danger, fontSize: 11 }}>Needs review before saving</Text> : null}
-              <Pressable onPress={() => acceptCandidate(candidate, index)} style={{ alignSelf: 'flex-start', paddingVertical: 7 }}><Text style={{ color: colors.accent, fontWeight: '900' }}>Confirm and add</Text></Pressable>
+              <View style={{ flexDirection: 'row', gap: 16, flexWrap: 'wrap' }}>
+                <Pressable onPress={() => acceptCandidate(candidate, index)} style={{ alignSelf: 'flex-start', paddingVertical: 7 }}><Text style={{ color: colors.accent, fontWeight: '900' }}>Confirm and add</Text></Pressable>
+                <Pressable onPress={() => { setSubject(candidate.subject); setWeekday(candidate.weekday); setStartTime(candidate.startTime); setEndTime(candidate.endTime || '10:00'); setEditingId(null); setCandidates((current) => current.filter((_, i) => i !== index)); }} style={{ alignSelf: 'flex-start', paddingVertical: 7 }}><Text style={{ color: colors.text, fontWeight: '800' }}>Edit this row</Text></Pressable>
+              </View>
             </View>
           ))}
         </View>
