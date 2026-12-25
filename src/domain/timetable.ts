@@ -75,8 +75,8 @@ export function validateClassEntry(entry: Omit<ClassEntry, 'id'>): string[] {
   const errors: string[] = [];
   if (!entry.subject.trim()) errors.push('Subject is required');
   if (!WEEKDAYS.includes(entry.weekday)) errors.push('Choose a valid weekday');
-  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(entry.startTime)) errors.push('Enter a valid start time');
-  if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(entry.endTime)) errors.push('Enter a valid end time');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(entry.startTime)) errors.push('Enter a valid start time');
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(entry.endTime)) errors.push('Enter a valid end time');
   if (entry.startTime >= entry.endTime) errors.push('End time must be after start time');
   if (!Number.isInteger(entry.reminderMinutesBefore) || entry.reminderMinutesBefore < 0 || entry.reminderMinutesBefore > 10080) errors.push('Reminder must be between 0 and 10080 minutes');
   return errors;
