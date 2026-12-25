@@ -1,4 +1,4 @@
-import { createTask, toggleTaskCompletion, type TaskInput } from '../src/domain/tasks';
+import { createTask, getLocalDateKey, toggleTaskCompletion, type TaskInput } from '../src/domain/tasks';
 
 const validInput: TaskInput = {
   title: 'Read lecture notes',
@@ -18,6 +18,11 @@ describe('task domain', () => {
 
   it('rejects an empty title', () => {
     expect(() => createTask({ ...validInput, title: '   ' })).toThrow('Task title is required');
+  });
+
+  it('formats the calendar date using local date parts', () => {
+    const localMorning = new Date(2026, 11, 25, 0, 15, 0);
+    expect(getLocalDateKey(localMorning)).toBe('2026-12-25');
   });
 
   it('toggles completion without mutating the original task', () => {
