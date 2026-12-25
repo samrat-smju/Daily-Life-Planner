@@ -1,4 +1,13 @@
-import { createTask, getLocalDateKey, toggleTaskCompletion, type TaskInput } from '../src/domain/tasks';
+import {
+  createTask,
+  getLocalDateKey,
+  isValidDateKey,
+  shiftDate,
+  sortTasksBySchedule,
+  toggleTaskCompletion,
+  updateTask,
+  type TaskInput
+} from '../src/domain/tasks';
 
 const validInput: TaskInput = {
   title: 'Read lecture notes',
@@ -20,6 +29,12 @@ describe('task domain', () => {
     expect(() => createTask({ ...validInput, title: '   ' })).toThrow('Task title is required');
   });
 
+  it('rejects impossible dates and invalid times', () => {
+    expect(isValidDateKey('2026-02-30')).toBe(false);
+    expect(() => createTask({ ...validInput, date: '2026-02-30' })).toThrow('Enter a valid date');
+    expect(() => createTask({ ...validInput, time: '25:90' })).toThrow('Enter a valid time');
+  });
+
   it('formats the calendar date using local date parts', () => {
     const localMorning = new Date(2026, 11, 25, 0, 15, 0);
     expect(getLocalDateKey(localMorning)).toBe('2026-12-25');
@@ -30,5 +45,25 @@ describe('task domain', () => {
     const completed = toggleTaskCompletion(task);
     expect(completed.completed).toBe(true);
     expect(task.completed).toBe(false);
+  });
+
+  it('edits task details while preserving its identity and completion state', () => {
+    const task = toggleTaskCompletion(createTask(validInput, () => 'task-3'));
+    const updated = updateTask(task, { ...validInput, title: 'Updated lecture', date: '2026-12-26' });
+    expect(updated.id).toBe('task-3');
+    expect(updated.completed).toBe(true);
+    expect(updated.title).toBe('Updated lecture');
+    expect(updated.date).toBe('2026-12-26');
+  });
+
+  it('sorts tasks by their scheduled local date and time', () => {
+    const later = createTask({ ...validInput, title: 'Later', time: '19:30' }, () => 'later');
+    const earlier = createTask({ ...validInput, title: 'Earlier', time: '08:00' }, () => 'earlier');
+    expect(sortTasksBySchedule([later, earlier]).map((task) => task.id)).toEqual(['earlier', 'later']);
+  });
+
+  it('moves dates across month and year boundaries', () => {
+    expect(shiftDate('2026-12-31', 1)).toBe('2027-01-01');
+    expect(shiftDate('2027-01-01', -1)).toBe('2026-12-31');
   });
 });
